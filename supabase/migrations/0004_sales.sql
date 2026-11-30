@@ -15,7 +15,7 @@ create table public.sales (
   voided_at timestamptz,
   void_reason text,
   unique (id, business_id),
-  unique (business_id, receipt_no),
+  -- receipt_no tidak unik: nomor kembar tidak boleh menggagalkan penjualan; id yang mencegah dobel.
   check (voided_at is null or coalesce(trim(void_reason), '') <> ''),
   foreign key (device_id, business_id) references public.devices(device_id, business_id),
   foreign key (employee_id, business_id) references public.employees(id, business_id)
@@ -62,7 +62,7 @@ begin
          = (to_jsonb(old) - 'voided_at' - 'void_reason')
     then return new; end if;
   end if;
-  raise exception 'transaksi tidak boleh diubah';
+  raise exception 'transaksi tidak boleh diubah' using errcode = 'check_violation';
 end $$;
 
 create trigger immutable before update on public.sales
@@ -85,3 +85,5 @@ alter table public.payments enable row level security;
 create policy owner_all on public.payments for all
   using (public.owns_business(business_id)) with check (public.owns_business(business_id));
 revoke delete, truncate on public.payments from anon, authenticated;
+
+create index sales_receipt on public.sales (business_id, receipt_no);

@@ -159,7 +159,7 @@ Kolom seperti di Interfaces, `check (tax_rate between 0 and 100)`, `check (lengt
 **Interfaces:**
 - Consumes: `products`, `product_variants`, `employees`, `devices`
 - Produces:
-  - `sales(id, business_id, device_id, employee_id null /* null = pemilik */, receipt_no text, sold_at timestamptz, subtotal bigint, discount bigint default 0, tax_rate numeric(5,2), tax_inclusive bool, tax_amount bigint, total bigint, note text, voided_at timestamptz, void_reason text, unique(id,business_id), unique(business_id,receipt_no))`
+  - `sales(id, business_id, device_id, employee_id null /* null = pemilik */, receipt_no text, sold_at timestamptz, subtotal bigint, discount bigint default 0, tax_rate numeric(5,2), tax_inclusive bool, tax_amount bigint, total bigint, note text, voided_at timestamptz, void_reason text, unique(id,business_id))`; `receipt_no` diindeks, tidak unik
   - `sale_items(id, business_id, sale_id, product_id, variant_id null, name text, qty numeric(12,3), unit_price bigint, unit_cost bigint, discount bigint default 0, line_total bigint)`
   - `payments(id, business_id, sale_id, method text, amount bigint, received bigint, change bigint default 0, confirmed_at timestamptz)`
 - `receipt_no` dibentuk di HP: `<4 karakter awal device id>-<yyMMdd>-<urutan 4 digit>`.
@@ -217,7 +217,7 @@ Pasang `before update` pada ketiga tabel. Tabel ini tidak punya `updated_at`. Bi
 **Interfaces:**
 - Produces: `stock_movements(id, business_id, product_id, variant_id null, qty numeric(12,3) /* masuk +, keluar - */, reason text, sale_id null, note text, created_at timestamptz)`
 - Produces: view `stock_balances(business_id, product_id, variant_id, qty)` dengan `security_invoker = true`
-- Kontrak klien: penjualan menulis baris `reason='jual'` per item; pembatalan menulis baris `reason='batal'` bernilai kebalikannya. Hanya bila `stock_enabled` dan `track_stock`.
+- Kontrak klien: penjualan menulis baris `reason='jual'` per item; baris `reason='batal'` dibuat server saat penjualan dibatalkan, klien tidak boleh mengirimnya. Hanya bila `stock_enabled` dan `track_stock`.
 
 - [ ] **Step 1: Tulis test yang gagal.** Assert: `masuk 1`, lalu dua kali `jual -1`, saldo `-1`. `batal +1`, saldo `0`. `qty = 0` ditolak. `reason = 'lain'` ditolak. `update` qty ditolak, upsert identik lolos. B membaca 0 baris dari `stock_balances` milik A.
 
