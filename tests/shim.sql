@@ -9,5 +9,4 @@ create function auth.uid() returns uuid language sql stable
   as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 grant usage on schema public, auth to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
--- Supabase memberi hak penuh secara default; tiru supaya revoke ikut teruji.
-alter default privileges in schema public grant all on tables to anon, authenticated;
+-- Proyek Supabase baru tidak memberi hak tabel otomatis; migrasi harus GRANT sendiri.

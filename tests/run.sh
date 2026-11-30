@@ -15,8 +15,8 @@ q -c 'drop schema if exists public, auth, test cascade; create schema public'
 q -f tests/shim.sql
 q -f tests/helpers.sql
 for f in supabase/migrations/*.sql; do
-  # 0006 butuh skema storage milik Supabase
-  case "$f" in *0006_platform.sql) continue ;; esac
+  # platform butuh skema storage milik Supabase
+  case "$f" in *platform.sql) continue ;; esac
   q -f "$f"
 done
 for f in tests/[0-9]*.sql; do
